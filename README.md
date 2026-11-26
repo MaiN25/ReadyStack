@@ -2,6 +2,19 @@
 
 ReadyStack helps you plan a Windows-to-Mac transition by comparing developer tools and producing a local migration checklist. It can also compare snapshots from Windows, macOS, and Linux. This early CLI does not yet copy files, change settings, or determine whether a project can build.
 
+## Create a Windows migration plan
+
+Build on Windows with Go 1.22 or newer, then choose a folder to search for Git repositories:
+
+```powershell
+go build -o readystack.exe ./cmd/readystack
+.\readystack.exe plan "C:\path\to\your\projects" migration-plan.json
+```
+
+ReadyStack lists installed application entries from Windows uninstall registry locations and searches only the specified folder for Git repositories. Enter comma-separated numbers for the apps and repos you want, or `none`; then choose a keyboard preference. The plan saves selected app names and versions, repository names, and your keyboard preference. It does not include source paths, Git remotes, files, credentials, or conversation history. Existing output files are never overwritten. Review the plan before sharing: selected names can still be sensitive.
+
+**This is a selection prototype, not a Mac installer.** There is no Mac plan importer yet; repo transfer methods are undecided, duplicate repo names are not uniquely identified in the saved plan, and no apps, files, or settings are transferred. Application discovery can miss portable apps, Store apps, and other software; registry entries can also be stale. Repository discovery skips hidden directories, `node_modules`, `vendor`, and repositories nested inside another repository, and does not follow symbolic links. Choose a narrow search folder; unreadable locations can make results incomplete. Nothing is installed or modified by creating the plan.
+
 ## Getting started
 
 Install Go 1.22 or newer, then from this directory run:
@@ -21,7 +34,7 @@ The scanner checks `git`, `go`, `node`, `npm`, `python`, `rustc`, `cargo`, `java
 
 ## Privacy
 
-The CLI makes no network requests or telemetry. It executes only the listed version commands, with a three-second timeout per command, and retains only a version token, status, OS, architecture, and UTC capture time. It does not intentionally collect paths, environment variables, hostnames, project files, or raw command output. The executables on PATH are trusted and may themselves perform other actions; inspect snapshots before sharing because tool versions and platform details can still be sensitive. Shell redirection controls snapshot file permissions.
+The CLI makes no network requests or telemetry. `scan` executes the listed version commands, with a three-second timeout per command, and retains only a version token, status, OS, architecture, and UTC capture time. `plan` reads installed-app registry entries and displays repository paths under the folder you select, but does not save those paths in the plan. The executables on PATH are trusted and may themselves perform other actions; inspect outputs before sharing. Shell redirection controls snapshot file permissions; plan files are created with restrictive permissions where supported by the operating system.
 
 ## Development
 

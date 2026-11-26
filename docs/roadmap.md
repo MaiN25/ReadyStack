@@ -1,5 +1,7 @@
 # Roadmap
 
+- Add a Mac plan importer, explicit destination choices, and per-action review and verification.
+- Support unambiguous repository identities and an opt-in method for transferring local changes.
 - Build a reviewable, explicitly selected file transfer package, with safe defaults and secret exclusions.
 - Expand Windows app and preference discovery and provide Mac equivalents and import guidance.
 - Improve keyboard transition guidance and explore reversible, opt-in key mappings.
