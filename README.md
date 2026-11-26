@@ -13,7 +13,14 @@ go build -o readystack.exe ./cmd/readystack
 
 ReadyStack lists installed application entries from Windows uninstall registry locations and searches only the specified folder for Git repositories. Enter comma-separated numbers for the apps and repos you want, or `none`; then choose a keyboard preference. The plan saves selected app names and versions, repository names, and your keyboard preference. It does not include source paths, Git remotes, files, credentials, or conversation history. Existing output files are never overwritten. Review the plan before sharing: selected names can still be sensitive.
 
-**This is a selection prototype, not a Mac installer.** There is no Mac plan importer yet; repo transfer methods are undecided, duplicate repo names are not uniquely identified in the saved plan, and no apps, files, or settings are transferred. Application discovery can miss portable apps, Store apps, and other software; registry entries can also be stale. Repository discovery skips hidden directories, `node_modules`, `vendor`, and repositories nested inside another repository, and does not follow symbolic links. Choose a narrow search folder; unreadable locations can make results incomplete. Nothing is installed or modified by creating the plan.
+Copy the plan to the Mac by a method you trust. Build ReadyStack on the Mac and review it:
+
+```sh
+go build -o readystack ./cmd/readystack
+./readystack review migration-plan.json
+```
+
+**This is a selection and review prototype, not a Mac installer.** The review shows selected items and unresolved steps; it does not check Mac app availability or make changes. Repo transfer methods are undecided, duplicate repo names are not uniquely identified in the saved plan, and no apps, files, or settings are transferred. Application discovery can miss portable apps, Store apps, and other software; registry entries can also be stale. Repository discovery skips hidden directories, `node_modules`, `vendor`, and repositories nested inside another repository, and does not follow symbolic links. Choose a narrow search folder; unreadable locations can make results incomplete.
 
 ## Getting started
 

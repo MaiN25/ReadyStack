@@ -26,11 +26,23 @@ func main() {
 }
 func run(args []string, w io.Writer) error {
 	if len(args) == 1 && (args[0] == "help" || args[0] == "--help" || args[0] == "-h") {
-		_, err := fmt.Fprintln(w, "Usage: readystack scan | readystack diff BEFORE.json AFTER.json | readystack migrate WINDOWS.json MAC.json | readystack plan REPO_ROOT OUTPUT.json")
+		_, err := fmt.Fprintln(w, "Usage: readystack scan | readystack diff BEFORE.json AFTER.json | readystack migrate WINDOWS.json MAC.json | readystack plan REPO_ROOT OUTPUT.json | readystack review PLAN.json")
 		return err
 	}
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
+	if len(args) == 2 && args[0] == "review" {
+		f, err := os.Open(args[1])
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		p, err := planning.ReadPlan(f)
+		if err != nil {
+			return err
+		}
+		return planning.Review(w, p)
+	}
 	if len(args) == 1 && args[0] == "scan" {
 		return enc.Encode(inventory.Scan(context.Background(), inventory.Probes, inventory.RunProbe))
 	}
