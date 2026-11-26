@@ -1,6 +1,6 @@
 # ReadyStack
 
-ReadyStack inventories common developer tools on your current machine and compares local snapshots. This first slice is a CLI for Windows, macOS, and Linux; it does not yet determine whether a project can build.
+ReadyStack helps you plan a Windows-to-Mac transition by comparing developer tools and producing a local migration checklist. It can also compare snapshots from Windows, macOS, and Linux. This early CLI does not yet copy files, change settings, or determine whether a project can build.
 
 ## Getting started
 
@@ -11,9 +11,11 @@ go build -o readystack ./cmd/readystack
 ./readystack scan > first.snapshot.json
 # On another machine, run the same scan and copy its snapshot locally.
 ./readystack diff first.snapshot.json second.snapshot.json
+# Supply Windows and Mac snapshots, in that order, for a readable checklist:
+./readystack migrate windows.snapshot.json mac.snapshot.json > migration.md
 ```
 
-On Windows, invoke `readystack.exe` instead. Both commands output JSON. `diff` returns exit code 0 even when differences exist; malformed input and usage errors return a nonzero code. It reports tool changes plus each snapshot's OS and architecture.
+On Windows, invoke `readystack.exe` instead. `scan` and `diff` output JSON; `migrate` outputs Markdown with tool findings, keyboard guidance, and a manual transfer checklist. Copy only the snapshot between machines; review it before sharing. `diff` returns exit code 0 even when differences exist; malformed input and usage errors return a nonzero code. It reports tool changes plus each snapshot's OS and architecture.
 
 The scanner checks `git`, `go`, `node`, `npm`, `python`, `rustc`, `cargo`, `java`, `dotnet`, and `docker` on PATH. `installed` means a successful command produced a recognizable version; `not_found` means the executable was not found; `unknown` means the command failed, timed out, or its version could not be parsed. A tool absent from PATH may still be installed. Version strings are compared exactly, not for compatibility. Missing entries in older snapshots are distinct from `not_found`.
 

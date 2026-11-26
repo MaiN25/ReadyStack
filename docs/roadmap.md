@@ -1,5 +1,8 @@
 # Roadmap
 
+- Build a reviewable, explicitly selected file transfer package, with safe defaults and secret exclusions.
+- Expand Windows app and preference discovery and provide Mac equivalents and import guidance.
+- Improve keyboard transition guidance and explore reversible, opt-in key mappings.
 - Improve tool coverage, version parsers, and platform-specific discovery using real-world fixtures.
 - Add project dependency detection and explainable compatibility checks.
 - Explore an optional local dashboard and machine management.
