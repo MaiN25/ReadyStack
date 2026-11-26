@@ -1,10 +1,12 @@
 # ReadyStack
 
+**Security status:** File packaging, restoration, and direct-transfer commands are disabled while their security design is reviewed. Do not use the prototype implementations for credentials or personal data. See [security review](docs/security-review.md).
+
 ReadyStack helps you plan a Windows-to-Mac transition by comparing developer tools and producing a local migration checklist. It can also compare snapshots from Windows, macOS, and Linux. This early CLI does not yet copy files, change settings, or determine whether a project can build.
 
 ## Create a Windows migration plan
 
-Build on Windows with Go 1.22 or newer, then choose a folder to search for Git repositories:
+Build on Windows with Go 1.27.4 or newer, then choose a folder to search for Git repositories:
 
 ```powershell
 go build -o readystack.exe ./cmd/readystack
@@ -27,7 +29,7 @@ go build -o readystack ./cmd/readystack
 
 ## Transfer an explicitly selected folder
 
-For portable app data you have identified and reviewed, create a package on the source computer and restore it to a **new** folder on the destination:
+The following prototype commands are currently disabled; they show the proposed interface, not a working release:
 
 ```powershell
 .\readystack.exe pack-data "C:\path\to\selected-data" "C:\path\outside\selected-data\data.zip"
@@ -41,7 +43,7 @@ This copies files into a generic folder; it does not find app data automatically
 
 ## Experimental direct transfer
 
-Two CLI instances can transfer **one explicitly selected file** over TLS 1.3. On the receiving Mac, start:
+The direct-transfer prototype is currently disabled. The proposed interface would transfer **one explicitly selected file** over TLS 1.3. On the receiving Mac, the proposed command is:
 
 ```sh
 ./readystack receive-file 0.0.0.0:8765 received-file
@@ -57,7 +59,7 @@ The sender enters the password without terminal echo. It pins the receiver's eph
 
 ## Getting started
 
-Install Go 1.22 or newer, then from this directory run:
+Install Go 1.27.4 or newer, then from this directory run:
 
 ```sh
 go build -o readystack ./cmd/readystack

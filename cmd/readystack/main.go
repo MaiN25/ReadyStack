@@ -21,6 +21,10 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && disabledTransfer(os.Args[1]) {
+		fmt.Fprintln(os.Stderr, "readystack: file transfer is disabled pending security review and encrypted storage")
+		os.Exit(1)
+	}
 	if len(os.Args) > 1 && (os.Args[1] == "receive-file" || os.Args[1] == "send-file") {
 		if err := peerCommand(os.Args[1:], os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, "readystack:", err)
@@ -131,6 +135,9 @@ func peerCommand(args []string, w io.Writer) error {
 	return err
 }
 func run(args []string, w io.Writer) error {
+	if len(args) > 0 && disabledTransfer(args[0]) {
+		return fmt.Errorf("file transfer is disabled pending security review and encrypted storage")
+	}
 	if len(args) == 3 && args[0] == "pack-data" {
 		m, err := transfer.Pack(args[1], args[2])
 		if err != nil {
@@ -191,6 +198,14 @@ func run(args []string, w io.Writer) error {
 		return inventory.MigrationGuide(w, windows, mac)
 	}
 	return fmt.Errorf("usage: readystack scan | readystack diff BEFORE.json AFTER.json | readystack migrate WINDOWS.json MAC.json")
+}
+
+func disabledTransfer(command string) bool {
+	switch command {
+	case "pack-data", "restore-data", "send-file", "receive-file":
+		return true
+	}
+	return false
 }
 
 func installApps(args []string, in io.Reader, out io.Writer) error {
