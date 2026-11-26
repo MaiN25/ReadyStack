@@ -1,3 +1,4 @@
 /readystack
 /readystack.exe
 *.snapshot.json
+*migration-plan.json

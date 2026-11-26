@@ -18,9 +18,12 @@ Copy the plan to the Mac by a method you trust. Build ReadyStack on the Mac and 
 ```sh
 go build -o readystack ./cmd/readystack
 ./readystack review migration-plan.json
+./readystack install-apps migration-plan.json
 ```
 
-**This is a selection and review prototype, not a Mac installer.** The review shows selected items and unresolved steps; it does not check Mac app availability or make changes. Repo transfer methods are undecided, duplicate repo names are not uniquely identified in the saved plan, and no apps, files, or settings are transferred. Application discovery can miss portable apps, Store apps, and other software; registry entries can also be stale. Repository discovery skips hidden directories, `node_modules`, `vendor`, and repositories nested inside another repository, and does not follow symbolic links. Choose a narrow search folder; unreadable locations can make results incomplete.
+`install-apps` requires [Homebrew](https://brew.sh/) already installed on the Mac and currently recognizes Google Chrome, Microsoft Visual Studio Code (including its Windows user install), and Mozilla Firefox. It checks common application folders and Homebrew's installed casks, shows the supported apps and asks for confirmation, then installs through Homebrew. The Mac version may differ from the Windows version. Unrecognized apps are reported as unsupported. Homebrew and the app installers may require network access, permissions, or further user interaction.
+
+**This is an early prototype, not a complete migration.** Repo transfer methods are undecided, duplicate repo names are not uniquely identified in the saved plan, and files, credentials, app settings, and keyboard mappings are not transferred or applied. Application discovery can miss portable apps, Store apps, and other software; registry entries can also be stale. Repository discovery skips hidden directories, `node_modules`, `vendor`, and repositories nested inside another repository, and does not follow symbolic links. Choose a narrow search folder; unreadable locations can make results incomplete.
 
 ## Getting started
 
@@ -41,7 +44,7 @@ The scanner checks `git`, `go`, `node`, `npm`, `python`, `rustc`, `cargo`, `java
 
 ## Privacy
 
-The CLI makes no network requests or telemetry. `scan` executes the listed version commands, with a three-second timeout per command, and retains only a version token, status, OS, architecture, and UTC capture time. `plan` reads installed-app registry entries and displays repository paths under the folder you select, but does not save those paths in the plan. The executables on PATH are trusted and may themselves perform other actions; inspect outputs before sharing. Shell redirection controls snapshot file permissions; plan files are created with restrictive permissions where supported by the operating system.
+ReadyStack itself has no telemetry. `install-apps` invokes Homebrew, which downloads software and may contact its own services; those tools have their own privacy practices. `scan` executes the listed version commands, with a three-second timeout per command, and retains only a version token, status, OS, architecture, and UTC capture time. `plan` reads installed-app registry entries and displays repository paths under the folder you select, but does not save those paths in the plan. The executables on PATH are trusted and may themselves perform other actions; inspect outputs before sharing. Shell redirection controls snapshot file permissions; plan files are created with restrictive permissions where supported by the operating system.
 
 ## Development
 

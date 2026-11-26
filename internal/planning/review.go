@@ -49,7 +49,12 @@ func Review(w io.Writer, p Plan) error {
 		fmt.Fprintln(w, "  None")
 	}
 	for _, a := range p.Apps {
-		fmt.Fprintf(w, "  - %q (Windows version %q): Mac availability and installation not yet checked.\n", a.Name, a.Version)
+		c, ok := catalog[strings.ToLower(strings.TrimSpace(a.Name))]
+		if ok {
+			fmt.Fprintf(w, "  - %q: supported as %s via Homebrew (%s); not checked on this Mac.\n", a.Name, c.Name, c.Token)
+		} else {
+			fmt.Fprintf(w, "  - %q (Windows version %q): not supported yet.\n", a.Name, a.Version)
+		}
 	}
 	fmt.Fprintln(w, "\nRepositories selected:")
 	if len(p.Repositories) == 0 {
@@ -67,6 +72,6 @@ func Review(w io.Writer, p Plan) error {
 	default:
 		fmt.Fprintln(w, "  Decide on the Mac.")
 	}
-	_, err := fmt.Fprintln(w, "\nReadyStack cannot install apps, transfer repositories, or apply settings yet. The plan contains selections, not installation instructions or files.")
+	_, err := fmt.Fprintln(w, "\nUse install-apps on a Mac to review and install supported apps. Repositories and settings cannot yet be transferred or applied.")
 	return err
 }

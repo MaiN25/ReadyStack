@@ -8,10 +8,20 @@ import (
 	"github.com/MaiN25/ReadyStack/internal/planning"
 	"io"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"runtime"
+	"strings"
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "install-apps" {
+		if err := installApps(os.Args[2:], os.Stdin, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, "readystack:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) > 1 && os.Args[1] == "plan" {
 		if err := plan(os.Args[2:], os.Stdin, os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, "readystack:", err)
@@ -26,7 +36,7 @@ func main() {
 }
 func run(args []string, w io.Writer) error {
 	if len(args) == 1 && (args[0] == "help" || args[0] == "--help" || args[0] == "-h") {
-		_, err := fmt.Fprintln(w, "Usage: readystack scan | readystack diff BEFORE.json AFTER.json | readystack migrate WINDOWS.json MAC.json | readystack plan REPO_ROOT OUTPUT.json | readystack review PLAN.json")
+		_, err := fmt.Fprintln(w, "Usage: readystack scan | readystack diff BEFORE.json AFTER.json | readystack migrate WINDOWS.json MAC.json | readystack plan REPO_ROOT OUTPUT.json | readystack review PLAN.json | readystack install-apps PLAN.json")
 		return err
 	}
 	enc := json.NewEncoder(w)
@@ -69,6 +79,64 @@ func run(args []string, w io.Writer) error {
 		return inventory.MigrationGuide(w, windows, mac)
 	}
 	return fmt.Errorf("usage: readystack scan | readystack diff BEFORE.json AFTER.json | readystack migrate WINDOWS.json MAC.json")
+}
+
+func installApps(args []string, in io.Reader, out io.Writer) error {
+	if len(args) != 1 {
+		return fmt.Errorf("usage: readystack install-apps PLAN.json")
+	}
+	if runtime.GOOS != "darwin" {
+		return fmt.Errorf("app installation is only supported on macOS")
+	}
+	f, err := os.Open(args[0])
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	p, err := planning.ReadPlan(f)
+	if err != nil {
+		return err
+	}
+	brew, err := exec.LookPath("brew")
+	if err != nil {
+		return fmt.Errorf("Homebrew is required; install it separately from https://brew.sh, then retry")
+	}
+	// Check both standard app locations and Homebrew's receipt before installing.
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return err
+	}
+	output, err := exec.Command(brew, "list", "--cask", "--versions").Output()
+	if err != nil {
+		return fmt.Errorf("cannot check Homebrew installations: %w", err)
+	}
+	installed := map[string]bool{}
+	for _, line := range strings.Split(string(output), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) > 0 {
+			installed[fields[0]] = true
+		}
+	}
+	present := func(c planning.Cask) (bool, error) {
+		for _, dir := range []string{"/Applications", filepath.Join(home, "Applications")} {
+			_, e := os.Stat(filepath.Join(dir, c.Bundle))
+			if e == nil {
+				return true, nil
+			}
+			if !os.IsNotExist(e) {
+				return false, e
+			}
+		}
+		return installed[c.Token], nil
+	}
+	install := func(c planning.Cask) error {
+		cmd := exec.Command(brew, "install", "--cask", c.Token)
+		cmd.Stdin = in
+		cmd.Stdout = out
+		cmd.Stderr = out
+		return cmd.Run()
+	}
+	return planning.InstallApps(in, out, p, present, install)
 }
 
 func plan(args []string, in io.Reader, out io.Writer) error {

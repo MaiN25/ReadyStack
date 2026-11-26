@@ -16,7 +16,7 @@ func TestPlanReview(t *testing.T) {
 	if err = Review(&out, p); err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Example", "project", "No mapping has been applied", "cannot install"} {
+	for _, s := range []string{"Example", "project", "No mapping has been applied", "cannot yet be transferred"} {
 		if !strings.Contains(out.String(), s) {
 			t.Errorf("missing %q", s)
 		}
