@@ -39,6 +39,22 @@ For portable app data you have identified and reviewed, create a package on the 
 
 This copies files into a generic folder; it does not find app data automatically or import it into an app. It skips symbolic links and common secret names such as `.env`, `.ssh`, `.aws`, private key files, and `.git`. **These exclusions cannot detect every credential or sensitive file.** Review the selected folder and archive before transferring, and use a trusted transfer method. Packages are not encrypted. Files are limited to 256 MiB each, 1 GiB total, and 10,000 files. The destination must not exist; a failed restore can leave a partial new folder for review or removal. The archive is separate from the migration plan and is not yet connected to app-specific adapters.
 
+## Experimental direct transfer
+
+Two CLI instances can transfer **one explicitly selected file** over TLS 1.3. On the receiving Mac, start:
+
+```sh
+./readystack receive-file 0.0.0.0:8765 received-file
+```
+
+Choose and repeat a transfer password in the terminal. The receiver prints a 64-character fingerprint. Share that fingerprint and password with the sender **through separate trusted channels**; verify the full fingerprint before proceeding. On Windows, replace the address with the Mac's local IP:
+
+```powershell
+.\readystack.exe send-file 192.168.1.10:8765 RECEIVER_FINGERPRINT "C:\path\to\file"
+```
+
+The sender enters the password without terminal echo. It pins the receiver's ephemeral certificate before sending the password and file; the receiver accepts one connection and refuses to overwrite an existing destination. Both machines need network access to the chosen port, and a firewall may require permission. This proof of concept has no discovery, resume, multiple files, or graphical pairing. It accepts files up to 256 MiB and times out after ten minutes. The received file is **plaintext on disk**, so the encrypted connection does not protect it at rest. Do not use it for credentials or other sensitive data until the transfer design and implementation have had a security review and encrypted storage and credential handling are added. The old ZIP format above is also unencrypted.
+
 ## Getting started
 
 Install Go 1.22 or newer, then from this directory run:

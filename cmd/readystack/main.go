@@ -2,20 +2,32 @@ package main
 
 import (
 	"context"
+	"crypto/subtle"
 	"encoding/json"
 	"fmt"
 	"github.com/MaiN25/ReadyStack/internal/inventory"
+	"github.com/MaiN25/ReadyStack/internal/peer"
 	"github.com/MaiN25/ReadyStack/internal/planning"
 	"github.com/MaiN25/ReadyStack/internal/transfer"
+	"golang.org/x/term"
 	"io"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"time"
 )
 
 func main() {
+	if len(os.Args) > 1 && (os.Args[1] == "receive-file" || os.Args[1] == "send-file") {
+		if err := peerCommand(os.Args[1:], os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, "readystack:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) > 1 && os.Args[1] == "install-apps" {
 		if err := installApps(os.Args[2:], os.Stdin, os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, "readystack:", err)
@@ -34,6 +46,89 @@ func main() {
 		fmt.Fprintln(os.Stderr, "readystack:", err)
 		os.Exit(1)
 	}
+}
+
+func password(prompt string, w io.Writer) ([]byte, error) {
+	if !term.IsTerminal(int(os.Stdin.Fd())) {
+		return nil, fmt.Errorf("password entry requires an interactive terminal")
+	}
+	fmt.Fprint(w, prompt)
+	p, err := term.ReadPassword(int(os.Stdin.Fd()))
+	fmt.Fprintln(w)
+	if err != nil {
+		return nil, err
+	}
+	if len(p) < 12 || len(p) > 1024 {
+		return nil, fmt.Errorf("password must be 12 to 1024 bytes")
+	}
+	return p, nil
+}
+func peerCommand(args []string, w io.Writer) error {
+	if args[0] == "receive-file" {
+		if len(args) != 3 {
+			return fmt.Errorf("usage: readystack receive-file LISTEN_ADDRESS DESTINATION")
+		}
+		p, err := password("Choose a transfer password (12+ characters): ", w)
+		if err != nil {
+			return err
+		}
+		defer func() {
+			for i := range p {
+				p[i] = 0
+			}
+		}()
+		confirm, err := password("Repeat password: ", w)
+		if err != nil {
+			return err
+		}
+		same := subtle.ConstantTimeCompare(p, confirm) == 1
+		for i := range confirm {
+			confirm[i] = 0
+		}
+		if !same {
+			return fmt.Errorf("passwords do not match")
+		}
+		cert, fingerprint, err := peer.Certificate()
+		if err != nil {
+			return err
+		}
+		listener, err := net.Listen("tcp", args[1])
+		if err != nil {
+			return err
+		}
+		defer listener.Close()
+		fmt.Fprintf(w, "Listening on %s\nReceiver fingerprint (share separately and verify all 64 characters):\n%s\nWaiting for one connection.\n", listener.Addr(), fingerprint)
+		c, err := listener.Accept()
+		if err != nil {
+			return err
+		}
+		if err = peer.Receive(c, cert, p, args[2]); err != nil {
+			return err
+		}
+		_, err = fmt.Fprintln(w, "Received and verified the file. It is stored unencrypted at the destination.")
+		return err
+	}
+	if len(args) != 4 {
+		return fmt.Errorf("usage: readystack send-file ADDRESS FINGERPRINT SOURCE")
+	}
+	p, err := password("Transfer password: ", w)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		for i := range p {
+			p[i] = 0
+		}
+	}()
+	c, err := net.DialTimeout("tcp", args[1], 10*time.Second)
+	if err != nil {
+		return err
+	}
+	if err = peer.Send(c, args[2], p, args[3]); err != nil {
+		return err
+	}
+	_, err = fmt.Fprintln(w, "Receiver confirmed the file was received and verified.")
+	return err
 }
 func run(args []string, w io.Writer) error {
 	if len(args) == 3 && args[0] == "pack-data" {
