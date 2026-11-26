@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"github.com/MaiN25/ReadyStack/internal/inventory"
 	"github.com/MaiN25/ReadyStack/internal/planning"
+	"github.com/MaiN25/ReadyStack/internal/transfer"
 	"io"
 	"os"
 	"os/exec"
@@ -35,8 +36,24 @@ func main() {
 	}
 }
 func run(args []string, w io.Writer) error {
+	if len(args) == 3 && args[0] == "pack-data" {
+		m, err := transfer.Pack(args[1], args[2])
+		if err != nil {
+			return err
+		}
+		_, err = fmt.Fprintf(w, "Package created: %d files; %d items excluded. Review it before transferring; exclusions cannot detect every secret.\n", len(m.Files), m.Skipped)
+		return err
+	}
+	if len(args) == 3 && args[0] == "restore-data" {
+		n, err := transfer.Restore(args[1], args[2])
+		if err != nil {
+			return fmt.Errorf("restore may have left a partial new folder: %w", err)
+		}
+		_, err = fmt.Fprintf(w, "Restored %d files to a new folder. App-specific import or adaptation may still be required.\n", n)
+		return err
+	}
 	if len(args) == 1 && (args[0] == "help" || args[0] == "--help" || args[0] == "-h") {
-		_, err := fmt.Fprintln(w, "Usage: readystack scan | readystack diff BEFORE.json AFTER.json | readystack migrate WINDOWS.json MAC.json | readystack plan REPO_ROOT OUTPUT.json | readystack review PLAN.json | readystack install-apps PLAN.json")
+		_, err := fmt.Fprintln(w, "Usage: readystack scan | diff BEFORE AFTER | migrate WINDOWS MAC | plan REPO_ROOT OUTPUT | review PLAN | install-apps PLAN | pack-data SOURCE OUTPUT.zip | restore-data PACKAGE.zip NEW_FOLDER")
 		return err
 	}
 	enc := json.NewEncoder(w)

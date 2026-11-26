@@ -23,7 +23,21 @@ go build -o readystack ./cmd/readystack
 
 `install-apps` requires [Homebrew](https://brew.sh/) already installed on the Mac and currently recognizes Google Chrome, Microsoft Visual Studio Code (including its Windows user install), and Mozilla Firefox. It checks common application folders and Homebrew's installed casks, shows the supported apps and asks for confirmation, then installs through Homebrew. The Mac version may differ from the Windows version. Unrecognized apps are reported as unsupported. Homebrew and the app installers may require network access, permissions, or further user interaction.
 
-**This is an early prototype, not a complete migration.** Repo transfer methods are undecided, duplicate repo names are not uniquely identified in the saved plan, and files, credentials, app settings, and keyboard mappings are not transferred or applied. Application discovery can miss portable apps, Store apps, and other software; registry entries can also be stale. Repository discovery skips hidden directories, `node_modules`, `vendor`, and repositories nested inside another repository, and does not follow symbolic links. Choose a narrow search folder; unreadable locations can make results incomplete.
+**This is an early prototype, not a complete migration.** Repo transfer methods are undecided, duplicate repo names are not uniquely identified in the saved plan, and the plan does not automatically transfer files, credentials, or app settings or apply keyboard mappings. Application discovery can miss portable apps, Store apps, and other software; registry entries can also be stale. Repository discovery skips hidden directories, `node_modules`, `vendor`, and repositories nested inside another repository, and does not follow symbolic links. Choose a narrow search folder; unreadable locations can make results incomplete.
+
+## Transfer an explicitly selected folder
+
+For portable app data you have identified and reviewed, create a package on the source computer and restore it to a **new** folder on the destination:
+
+```powershell
+.\readystack.exe pack-data "C:\path\to\selected-data" "C:\path\outside\selected-data\data.zip"
+```
+
+```sh
+./readystack restore-data data.zip restored-data
+```
+
+This copies files into a generic folder; it does not find app data automatically or import it into an app. It skips symbolic links and common secret names such as `.env`, `.ssh`, `.aws`, private key files, and `.git`. **These exclusions cannot detect every credential or sensitive file.** Review the selected folder and archive before transferring, and use a trusted transfer method. Packages are not encrypted. Files are limited to 256 MiB each, 1 GiB total, and 10,000 files. The destination must not exist; a failed restore can leave a partial new folder for review or removal. The archive is separate from the migration plan and is not yet connected to app-specific adapters.
 
 ## Getting started
 
