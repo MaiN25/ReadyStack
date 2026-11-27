@@ -1,6 +1,14 @@
 # Pairing evaluation: typed code first
 
-Status: research, not approval to enable transfer. No library or protocol has been adopted. ReadyStack's existing peer prototype uses certificate pinning and a password over TLS; it is not a PAKE and remains disabled.
+Status: research, not approval to enable transfer. A library is being evaluated in a pairing-only lab; no production protocol has been approved. ReadyStack's separate peer prototype uses certificate pinning and a password over TLS; it is not a PAKE and remains disabled.
+
+## Experimental two-device pairing check
+
+A separate, opt-in `pairing-lab` command now exercises wormhole-william v1.0.8 between two machines using a **user-supplied** rendezvous endpoint. It exchanges only a fixed harmless text marker, not files, package keys or credentials. It requires a TLS-protected `wss://` endpoint (plain `ws://` is accepted only for literal loopback tests), generates eight words, and asks each person to compare and approve the entire verifier. It times out after two minutes. It does not provide device discovery, a local server, a user interface, file transfer, at-rest encryption, or automatic setup. The service operator can see connection metadata. It is not independently reviewed and must not be used for personal data.
+
+To build this separate experiment on both machines, use `go build -tags pairinglab -o pairing-lab ./cmd/pairing-lab` (use `pairing-lab.exe` on Windows). Run `pairing-lab start wss://YOUR-SERVICE/PATH` on the first machine and `pairing-lab join wss://YOUR-SERVICE/PATH` on the second, supplying the same explicitly chosen compatible service. The first machine displays the code; the second enters it. Both users must compare the entire verifier and approve. No service is bundled or selected automatically. A compatible service and real Windows-to-Mac testing are still needed; upstream's test server is not a production service.
+
+The command is a pairing check, not the planned LAN-only production transport. The underlying client can use third-party relay mechanisms for file transfers, which are not enabled by this command. This candidate has not passed independent protocol, dependency, or integration review. The normal ReadyStack transfer and packaging commands remain disabled.
 
 ## Local test experiment
 
