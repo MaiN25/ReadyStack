@@ -2,6 +2,8 @@
 
 Status: design for review. Transfer, packaging and restoration commands remain disabled. This document is not a security certification. The project must not migrate real credentials until the gates below are met and the implementation receives independent review.
 
+An internal experiment now encrypts bounded in-memory test payloads with the age passphrase format and tests an encrypted local transfer. It is not integrated into user commands and is not an app-data package format. It does not provide secure memory, large-file streaming, sender authentication, or approved pairing. The existing peer prototype is not the protocol described below: it pins only the receiver certificate and sends a separate transport password over that connection. No final pairing protocol or library has been selected.
+
 ## Goal and boundaries
 
 Move only explicitly selected data between a user's Windows computer and Mac, while protecting it against a network observer, an attacker on the same network, accidental disclosure of a package, and malformed or malicious input. Preserve existing destination files. Both devices and the source applications are assumed uncompromised; malware running as the user, a malicious administrator, keyloggers, and a user who approves the wrong device are outside the protection boundary. File sizes, timing and network endpoints may remain visible. Once imported, applications control their own copies and logs, backups, swap and crash dumps may retain data; secure deletion cannot be promised.
