@@ -2,6 +2,12 @@
 
 Status: research, not approval to enable transfer. No library or protocol has been adopted. ReadyStack's existing peer prototype uses certificate pinning and a password over TLS; it is not a PAKE and remains disabled.
 
+## Local test experiment
+
+The test-only `internal/pairingtest` package exercises wormhole-william v1.0.8 with its in-process loopback test rendezvous server. It generates an eight-word code, requires an application-supplied verifier approval callback on both sides, and exchanges only a fixed harmless marker. Tests cover matching verifiers, rejection, wrong codes and rejecting external rendezvous addresses. It is not part of the application and does not pair separate machines. It is not security-reviewed. The upstream test server is not a production service; neither its presence nor a loopback check guarantees safe LAN behavior. Upstream also uses external rendezvous and transit relays by default, which must never be silently enabled. No pairing code or transfer is enabled for users.
+
+The pairing test binary and its dependencies were vulnerability-scanned separately because the ordinary source scan did not include test-only modules. Affected test dependencies were updated; the resulting binary scan found no known vulnerabilities. This is not an audit of the PAKE implementation or its integration.
+
 ## Desired experience
 
 The Mac displays a temporary pairing phrase; the user types it into Windows. Both devices show a session-derived verifier and require a match and explicit approval before transfer. An independent, stronger passphrase protects the encrypted package at rest. Discovery is a convenience and cannot authenticate a peer. Consider optional QR pairing later; do not require a phone or QR scanner.
